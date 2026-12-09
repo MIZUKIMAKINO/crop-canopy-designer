@@ -1545,7 +1545,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   function advance(){
     if(stage===3){enterMission();return;}
     stage++;
-    if(stage===2){q(&#x27;#sunControl&#x27;).classList.remove(&#x27;locked&#x27;);q(&#x27;#stageLabel&#x27;).textContent=&#x27;第2段階 / 3：葉1枚・光の強さ&#x27;;q(&#x27;#advance&#x27;).textContent=&#x27;理解した：隣の株との重なりを考える&#x27;;q(&#x27;#prompt&#x27;).textContent=&#x27;光の強さを変え、弱光と強光で「葉を立てる」効果がどう異なるか比べてみましょう。&#x27;;}
+    if(stage===2){q(&#x27;#sunControl&#x27;).classList.remove(&#x27;locked&#x27;);q(&#x27;#stageLabel&#x27;).textContent=&#x27;第2段階 / 3：葉1枚・光の強さ&#x27;;q(&#x27;#advance&#x27;).textContent=&#x27;理解した：植被率100%の群落を考える&#x27;;q(&#x27;#prompt&#x27;).textContent=&#x27;光の強さを変え、弱光と強光で「葉を立てる」効果がどう異なるか比べてみましょう。&#x27;;}
     else if(stage===3){q(&#x27;#sun&#x27;).value=1500;q(&#x27;#sunControl&#x27;).classList.add(&#x27;locked&#x27;);q(&#x27;#coverControl&#x27;).classList.remove(&#x27;locked&#x27;);q(&#x27;#stageLabel&#x27;).textContent=&#x27;第3段階 / 3：植被率100%の群落&#x27;;q(&#x27;#sceneTitle&#x27;).textContent=&#x27;植被率100%の群落&#x27;;q(&#x27;#advance&#x27;).textContent=&#x27;理解した：ミッションへ&#x27;;q(&#x27;#prompt&#x27;).textContent=&#x27;地表を葉の投影で100%覆う条件に固定します。葉を立てるほど、植被率を保つために必要な葉面積は大きくなります。葉面積あたりと土地面積あたりの光合成速度を比べましょう。&#x27;;}
     update();
   }
