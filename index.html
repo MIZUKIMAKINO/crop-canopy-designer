@@ -1532,8 +1532,22 @@ html&gt;body{padding:0}&lt;/style&gt;
     cn.width=Math.max(1,Math.round(w*d));cn.height=Math.max(1,Math.round(h*d));ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
     const rad=s.angle*Math.PI/180,center=w/2,base=h-32,dx=Math.cos(rad),dy=-Math.sin(rad),lightGain=Math.max(0,Math.cos(rad));
     ctx.strokeStyle=c.border;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,base);ctx.lineTo(w,base);ctx.stroke();ctx.strokeStyle=c.yellow;ctx.lineWidth=2;ctx.globalAlpha=.7;for(let x=25;x&lt;w;x+=40){ctx.beginPath();ctx.moveTo(x,8);ctx.lineTo(x,base-3);ctx.stroke();}ctx.globalAlpha=1;
-    const leaf=(x,dir=1,len=w*.2625)=&gt;{const ex=x+dir*dx*len,ey=base+dy*len,blade=Math.max(12,w*.038)*(displayStage&gt;=3?1.12:1),px=-dy,py=dx,shadowLen=Math.max(6,len*.80*lightGain),shadowWidth=Math.max(3,blade*(.35+.5*lightGain)),shadowY=base+5;ctx.save();ctx.translate(x,shadowY);ctx.fillStyle=&#x27;rgba(24,76,37,.14)&#x27;;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(dir*shadowLen*.48,-shadowWidth*1.15,dir*shadowLen,0);ctx.quadraticCurveTo(dir*shadowLen*.48,shadowWidth*1.15,0,0);ctx.fill();ctx.restore();ctx.fillStyle=c.green;ctx.beginPath();ctx.moveTo(x,base);ctx.quadraticCurveTo(x+dir*dx*len*.52+px*blade,base+dy*len*.52+py*blade,ex,ey);ctx.quadraticCurveTo(x+dir*dx*len*.52-px*blade,base+dy*len*.52-py*blade,x,base);ctx.fill();ctx.strokeStyle=&#x27;#246b38&#x27;;ctx.lineWidth=Math.max(1.2,w*.004);ctx.beginPath();ctx.moveTo(x,base);ctx.lineTo(ex,ey);ctx.stroke();};
-    if(displayStage&gt;=3){const visualScale=1+1.45*Math.pow(s.angle/80,1.1),len=Math.min(h*.80,w*.14*visualScale),bases=[w*.14,w*.14,w*.38,w*.38,w*.62,w*.62,w*.86,w*.86];bases.forEach((x,i)=&gt;leaf(x,i%2===0?-1:1,len));}
+    const leaf=(x,dir=1,len=w*.2625,verticalScale=1)=&gt;{const ex=x+dir*dx*len,ey=base+dy*len*verticalScale,blade=Math.max(12,w*.038)*(displayStage&gt;=3?1.12:1),px=-dy,py=dx,shadowLen=Math.max(6,len*.80*lightGain),shadowWidth=Math.max(3,blade*(.35+.5*lightGain)),shadowY=base+5;
+      // 第3段階では各葉の水平投影を割り当てた区画内に収める。
+      const controlX=offset=&gt;{
+        const control=x+dir*dx*len*.52+offset;
+        return displayStage&gt;=3?Math.max(Math.min(x,ex),Math.min(Math.max(x,ex),control)):control;
+      };
+      ctx.save();ctx.translate(x,shadowY);ctx.fillStyle=&#x27;rgba(24,76,37,.14)&#x27;;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(dir*shadowLen*.48,-shadowWidth*1.15,dir*shadowLen,0);ctx.quadraticCurveTo(dir*shadowLen*.48,shadowWidth*1.15,0,0);ctx.fill();ctx.restore();ctx.fillStyle=c.green;ctx.beginPath();ctx.moveTo(x,base);ctx.quadraticCurveTo(controlX(px*blade),base+(dy*len*.52+py*blade)*verticalScale,ex,ey);ctx.quadraticCurveTo(controlX(-px*blade),base+(dy*len*.52-py*blade)*verticalScale,x,base);ctx.fill();ctx.strokeStyle=&#x27;#246b38&#x27;;ctx.lineWidth=Math.max(1.2,w*.004);ctx.beginPath();ctx.moveTo(x,base);ctx.lineTo(ex,ey);ctx.stroke();};
+    if(displayStage&gt;=3){
+      const plantCount=4,halfPlot=w/(2*plantCount),len=halfPlot/canopyGeometry(s).projection;
+      const verticalScale=Math.min(1,Math.max(1,base-84)/Math.max(1,-dy*len));
+      for(let i=0;i&lt;plantCount;i++){
+        const x=(2*i+1)*halfPlot;
+        leaf(x,-1,len,verticalScale);
+        leaf(x,1,len,verticalScale);
+      }
+    }
     else leaf(center);
     const textColor=&#x27;#193b2a&#x27;;ctx.fillStyle=textColor;ctx.font=&#x27;12px sans-serif&#x27;;ctx.fillText(&#x27;入射光 &#x27;+s.sun+&#x27; μmol photons m⁻² s⁻¹&#x27;,12,20);if(displayStage&gt;=3){const g=canopyGeometry(s);ctx.fillStyle=&#x27;#0757a4&#x27;;ctx.fillText(&#x27;植被率 100%（固定）&#x27;,12,38);ctx.fillStyle=textColor;ctx.fillText(&#x27;葉面積（相対） &#x27;+g.leafAreaIndex.toFixed(1)+&#x27; 倍&#x27;,12,55);}else ctx.fillText(&#x27;葉の角度 &#x27;+s.angle+&#x27;°&#x27;,12,37);if(displayStage&gt;=3)ctx.fillText(&#x27;葉の角度 &#x27;+s.angle+&#x27;°&#x27;,12,72);
   }
@@ -1546,7 +1560,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     if(stage===3){enterMission();return;}
     stage++;
     if(stage===2){q(&#x27;#sunControl&#x27;).classList.remove(&#x27;locked&#x27;);q(&#x27;#stageLabel&#x27;).textContent=&#x27;第2段階 / 3：葉1枚・光の強さ&#x27;;q(&#x27;#advance&#x27;).textContent=&#x27;理解した：植被率100%の群落を考える&#x27;;q(&#x27;#prompt&#x27;).textContent=&#x27;光の強さを変え、弱光と強光で「葉を立てる」効果がどう異なるか比べてみましょう。&#x27;;}
-    else if(stage===3){q(&#x27;#sun&#x27;).value=1500;q(&#x27;#sunControl&#x27;).classList.add(&#x27;locked&#x27;);q(&#x27;#coverControl&#x27;).classList.remove(&#x27;locked&#x27;);q(&#x27;#stageLabel&#x27;).textContent=&#x27;第3段階 / 3：植被率100%の群落&#x27;;q(&#x27;#sceneTitle&#x27;).textContent=&#x27;植被率100%の群落&#x27;;q(&#x27;#advance&#x27;).textContent=&#x27;理解した：ミッションへ&#x27;;q(&#x27;#prompt&#x27;).textContent=&#x27;地表を葉の投影で100%覆う条件に固定します。葉を立てるほど、植被率を保つために必要な葉面積は大きくなります。葉面積あたりと土地面積あたりの光合成速度を比べましょう。&#x27;;}
+    else if(stage===3){q(&#x27;#sun&#x27;).value=1500;q(&#x27;#sunControl&#x27;).classList.add(&#x27;locked&#x27;);q(&#x27;#coverControl&#x27;).classList.remove(&#x27;locked&#x27;);q(&#x27;#stageLabel&#x27;).textContent=&#x27;第3段階 / 3：植被率100%の群落&#x27;;q(&#x27;#sceneTitle&#x27;).textContent=&#x27;植被率100%の群落&#x27;;q(&#x27;#advance&#x27;).textContent=&#x27;理解した：ミッションへ&#x27;;q(&#x27;#prompt&#x27;).textContent=&#x27;地表を葉の投影で100%覆い、葉が互いに光を遮らない条件に固定します。葉を立てるほど、植被率を保つために必要な葉面積は大きくなります。葉面積あたりと土地面積あたりの光合成速度を比べましょう。&#x27;;}
     update();
   }
   const changeCondition=()=&gt;{const valid=(id,min,max)=&gt;{const v=q(id).valueAsNumber;return Number.isFinite(v)&amp;&amp;v&gt;=min&amp;&amp;v&lt;=max;};if(!valid(&#x27;#angle&#x27;,0,80)||!valid(&#x27;#sun&#x27;,0,2000))return;if(missionMode)q(&#x27;#missionResult&#x27;).classList.add(&#x27;locked&#x27;);update();};
